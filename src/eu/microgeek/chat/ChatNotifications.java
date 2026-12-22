@@ -604,16 +604,19 @@ public final class ChatNotifications {
             nm.createNotificationChannel(channel);
         }
 
-        String body;
-        String fragment = mention.text == null ? "" : mention.text.trim();
-        if (fragment.length() > 140) {
-            fragment = fragment.substring(0, 140).trim() + "…";
-        }
-        if (mention.author != null && !mention.author.isEmpty() && !fragment.isEmpty()) {
-            body = context.getString(R.string.mention_text_author, mention.author, fragment);
-        } else if (!fragment.isEmpty()) {
-            body = fragment;
+        // Krótko i autor na pierwszym miejscu (decyzja 2026-12-22):
+        // tytuł "<autor> wspomniał Cię", pod spodem tylko początek wiadomości.
+        String title;
+        if (mention.author != null && !mention.author.isEmpty()) {
+            title = context.getString(R.string.mention_title_author, mention.author);
         } else {
+            title = context.getString(R.string.mention_title);
+        }
+        String body = mention.text == null ? "" : mention.text.trim();
+        if (body.length() > 80) {
+            body = body.substring(0, 80).trim() + "…";
+        }
+        if (body.isEmpty()) {
             body = context.getString(R.string.mention_text);
         }
 
@@ -630,9 +633,8 @@ public final class ChatNotifications {
         }
         Notification notification = builder
                 .setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle(context.getString(R.string.mention_title))
+                .setContentTitle(title)
                 .setContentText(body)
-                .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setContentIntent(openChatIntent(context, MENTION_REQUEST_CODE))
                 .setAutoCancel(true)

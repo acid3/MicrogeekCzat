@@ -57,6 +57,7 @@
     <string name="mention_channel">Wzmianki na czacie</string>
     <string name="mention_channel_desc">Wyraźne powiadomienia, gdy ktoś wspomni Twój nick na czacie microgeek.eu</string>
     <string name="mention_title">Wspomniano Cię na czacie</string>
+    <string name="mention_title_author">%1$s wspomniał Cię</string>
     <string name="mention_text">Ktoś wspomniał Twój nick na czacie</string>
     <string name="mention_text_author">%1$s: %2$s</string>
     <string name="menu_check_interval">Częstotliwość sprawdzania czatu: co %1$d minut</string>
