@@ -740,6 +740,8 @@ public class MainActivity extends Activity {
         applyDisplaySettings();
     }
 
+    // Motyw wyłącznie ręczny (decyzja 2026-12-22): przełącznik jasny/ciemny
+    // w menu, zapisywany w ustawieniach. Bez podążania za motywem systemu.
     private boolean isDark() {
         return getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(PREF_DARK, false);
     }

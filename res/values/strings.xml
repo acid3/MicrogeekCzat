@@ -39,8 +39,8 @@
     <string name="text_size_value">Rozmiar tekstu: %1$d%%</string>
     <string name="text_size_presets">Gotowe rozmiary:</string>
     <string name="text_size_reset">Wróć do 100%</string>
-    <string name="menu_dark_on">Ciemny motyw: włączony</string>
-    <string name="menu_dark_off">Ciemny motyw: wyłączony</string>
+    <string name="menu_dark_on">Motyw: ciemny (przełącz na jasny)</string>
+    <string name="menu_dark_off">Motyw: jasny (przełącz na ciemny)</string>
     <string name="dark_on">Ciemny motyw włączony</string>
     <string name="dark_off">Ciemny motyw wyłączony</string>
     <string name="menu_notifications">Powiadomienia o nowych wiadomościach</string>
