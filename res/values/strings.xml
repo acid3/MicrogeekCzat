@@ -65,5 +65,6 @@
     <string name="check_interval_5">Co 5 minut (szybciej, więcej baterii)</string>
     <string name="check_interval_15">Co 15 minut</string>
     <string name="check_interval_30">Co 30 minut (oszczędniej)</string>
+    <string name="check_interval_value">Co %1$d minut</string>
     <string name="check_interval_set">Czat będzie sprawdzany co %1$d minut</string>
 </resources>

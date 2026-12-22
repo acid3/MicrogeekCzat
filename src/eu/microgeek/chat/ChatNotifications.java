@@ -118,15 +118,22 @@ public final class ChatNotifications {
         prefs(context).edit().putBoolean(PREF_MENTIONS_ENABLED, enabled).apply();
     }
 
-    /** Interwał sprawdzania czatu w tle w minutach: 5, 15 albo 30. */
+    /** Dozwolone interwały sprawdzania czatu w tle (minuty). */
+    static boolean isAllowedInterval(int minutes) {
+        return minutes == 1 || minutes == 3 || minutes == 5
+                || minutes == 10 || minutes == 15;
+    }
+
+    /** Interwał sprawdzania czatu w tle w minutach: 1, 3, 5, 10 albo 15 (domyślnie 5). */
     public static int getIntervalMinutes(Context context) {
         int minutes = prefs(context).getInt(PREF_INTERVAL_MINUTES, DEFAULT_INTERVAL_MINUTES);
-        return (minutes == 15 || minutes == 30) ? minutes : DEFAULT_INTERVAL_MINUTES;
+        // Stare ustawienie 30 minut z 1.8 nie ma odpowiednika — wraca do 5.
+        return isAllowedInterval(minutes) ? minutes : DEFAULT_INTERVAL_MINUTES;
     }
 
     /** Zapisuje interwał i od razu przeprogramowuje alarm, jeśli powiadomienia są włączone. */
     public static void setIntervalMinutes(Context context, int minutes) {
-        int value = (minutes == 15 || minutes == 30) ? minutes : DEFAULT_INTERVAL_MINUTES;
+        int value = isAllowedInterval(minutes) ? minutes : DEFAULT_INTERVAL_MINUTES;
         prefs(context).edit().putInt(PREF_INTERVAL_MINUTES, value).apply();
         if (isEnabled(context)) {
             cancel(context);

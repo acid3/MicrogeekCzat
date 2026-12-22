@@ -968,13 +968,14 @@ public class MainActivity extends Activity {
     }
 
     private void showCheckIntervalDialog() {
-        final int[] values = {5, 15, 30};
-        String[] labels = {
-                getString(R.string.check_interval_5),
-                getString(R.string.check_interval_15),
-                getString(R.string.check_interval_30)};
+        final int[] values = {1, 3, 5, 10, 15};
+        String[] labels = new String[values.length];
         int current = ChatNotifications.getIntervalMinutes(this);
-        int checked = current == 15 ? 1 : (current == 30 ? 2 : 0);
+        int checked = 2; // domyślnie 5 minut
+        for (int i = 0; i < values.length; i++) {
+            labels[i] = getString(R.string.check_interval_value, values[i]);
+            if (values[i] == current) checked = i;
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.menu_check_interval_title)
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
