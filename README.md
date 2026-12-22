@@ -11,7 +11,7 @@ które prowadzą poza forum (te otwierają się w przeglądarce).
 | Pakiet | `eu.microgeek.chat` |
 | Wersja | 1.9 (versionCode 10) |
 | Minimalny Android | 6.0 (API 23) |
-| Docelowy Android | 14 (API 34) |
+| Docelowy Android | 16 (API 36, `targetSdkVersion 36`) |
 | Rozmiar APK | ok. 65 KB |
 | Plik APK | `Microgeekczat_1.9.apk` (nazwa z wersją, generowana przez `build.sh` z `versionName`) |
 | Domyślny adres | `https://microgeek.eu/app.php/mchat` |
@@ -150,6 +150,8 @@ aktualizacja musi być podpisana tym samym kluczem, inaczej Android odmówi inst
 ## Budowanie ze źródeł
 
 Wymagania: JDK 17, Android SDK z `platforms;android-34` i `build-tools;34.0.0`.
+Kompilacja idzie na platformie 34 (kod nie używa nowszych API), a manifest
+deklaruje `targetSdkVersion 36` (Android 16) — to wymóg Google Play, patrz niżej.
 Ścieżka do SDK w zmiennej `ANDROID_HOME` (domyślnie `~/android-sdk`).
 
 ```
