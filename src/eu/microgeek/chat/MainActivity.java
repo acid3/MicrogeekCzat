@@ -41,6 +41,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -697,7 +698,18 @@ public class MainActivity extends Activity {
 
     private int textZoom() {
         int zoom = getSharedPreferences(PREFS, MODE_PRIVATE).getInt(PREF_TEXT_ZOOM, 100);
-        return (zoom == 125 || zoom == 150) ? zoom : 100;
+        // Suwak daje 80-200% co 10%, gotowe rozmiary dokładają 125/175%.
+        if (zoom < 80) return 80;
+        if (zoom > 200) return 200;
+        return zoom;
+    }
+
+    private void setTextZoom(int zoom) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putInt(PREF_TEXT_ZOOM, zoom).apply();
+        // textZoom WebView przełamuje tekst od nowa, więc większe litery
+        // nie wymuszają przewijania w poziomie jak zwykły zoom strony.
+        applyDisplaySettings();
     }
 
     private boolean isDark() {
@@ -855,21 +867,75 @@ public class MainActivity extends Activity {
     }
 
     private void showTextSizeDialog() {
-        final int[] values = {100, 125, 150};
-        String[] labels = {
-                getString(R.string.text_size_100),
-                getString(R.string.text_size_125),
-                getString(R.string.text_size_150)};
-        int checked = textZoom() == 125 ? 1 : (textZoom() == 150 ? 2 : 0);
+        final int original = textZoom();
+        final int[] current = {original};
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(24), dp(16), dp(24), dp(8));
+
+        final TextView label = new TextView(this);
+        label.setTextSize(16);
+        label.setGravity(Gravity.CENTER);
+        layout.addView(label);
+
+        final SeekBar slider = new SeekBar(this);
+        slider.setMax(12); // 80,90,...,200%
+        layout.addView(slider);
+
+        TextView presetsLabel = new TextView(this);
+        presetsLabel.setText(R.string.text_size_presets);
+        presetsLabel.setPadding(0, dp(12), 0, dp(4));
+        layout.addView(presetsLabel);
+
+        LinearLayout presets = new LinearLayout(this);
+        presets.setOrientation(LinearLayout.HORIZONTAL);
+        final int[] presetValues = {100, 125, 150, 175, 200};
+        for (final int preset : presetValues) {
+            Button b = new Button(this);
+            b.setText(preset + "%");
+            b.setOnClickListener(v -> {
+                current[0] = preset;
+                slider.setProgress(Math.round((preset - 80) / 10f));
+                label.setText(getString(R.string.text_size_value, preset));
+                setTextZoom(preset);
+            });
+            presets.addView(b, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        layout.addView(presets);
+
+        Button reset = new Button(this);
+        reset.setText(R.string.text_size_reset);
+        reset.setOnClickListener(v -> {
+            current[0] = 100;
+            slider.setProgress(2);
+            label.setText(getString(R.string.text_size_value, 100));
+            setTextZoom(100);
+        });
+        layout.addView(reset);
+
+        slider.setProgress(Math.round((original - 80) / 10f));
+        label.setText(getString(R.string.text_size_value, original));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                int zoom = 80 + progress * 10;
+                current[0] = zoom;
+                label.setText(getString(R.string.text_size_value, zoom));
+                setTextZoom(zoom); // podgląd na żywo pod oknem dialogowym
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
         new AlertDialog.Builder(this)
                 .setTitle(R.string.menu_text_size)
-                .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                            .putInt(PREF_TEXT_ZOOM, values[which]).apply();
-                    applyDisplaySettings();
-                    d.dismiss();
-                })
-                .setNegativeButton(R.string.cancel, null)
+                .setView(layout)
+                .setPositiveButton(R.string.save, null)
+                .setNegativeButton(R.string.cancel, (d, w) -> setTextZoom(original))
+                .setOnCancelListener(d -> setTextZoom(original))
                 .show();
     }
 
