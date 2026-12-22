@@ -3,6 +3,12 @@
 Kod aplikacji pisze Zorza, asystentka AI Grzegorza (acid3), a Grzegorz testuje
 ją na tablecie i zgłasza, co nie działa.
 
+## 1.9.1 — 2026-12-22
+
+- Naprawione dziwne przewijanie czatu przy otwartej klawiaturze:
+  aplikacja uwzględnia teraz wysokość klawiatury (wcięcia IME)
+  przy rysowaniu edge-to-edge, więc widok kurczy się nad klawiaturę.
+
 ## 1.9 — 2026-12-22
 
 - Powiększenie tekstu: suwak 80–200% co 10% z podglądem na żywo, gotowe
