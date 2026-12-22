@@ -3,6 +3,19 @@
 Kod aplikacji pisze Zorza, asystentka AI Grzegorza (acid3), a Grzegorz testuje
 ją na tablecie i zgłasza, co nie działa.
 
+## 1.9 — 2026-12-22
+
+- Powiększenie tekstu: suwak 80–200% co 10% z podglądem na żywo, gotowe
+  rozmiary 100/125/150/175/200% i powrót do 100%. Tekst przełamuje się
+  bez przewijania w poziomie.
+- Gest odświeżania w dół na stronie czatu: naprawione sprawdzanie góry
+  listy wiadomości.
+- Powiadomienie o wzmiance krócej: tytuł „<autor> wspomniał Cię”,
+  pod spodem początek wiadomości.
+- Interwały sprawdzania czatu: 1/3/5/10/15 minut, domyślnie 5.
+- Motyw wyłącznie ręczny: przełącznik jasny/ciemny w menu.
+- targetSdk 36 i budowanie pakietu AAB pod Google Play.
+
 ## 1.8 — 2026-12-14
 
 - Wyraźne powiadomienia o wzmiankach `@nick` dla zalogowanego użytkownika:
