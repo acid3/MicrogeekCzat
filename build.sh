@@ -45,10 +45,14 @@ fi
 # AAB dla Google Play: zasoby w formacie proto + bundletool.
 BUNDLETOOL_JAR=${BUNDLETOOL_JAR:-$HOME/workspace/tools/bundletool.jar}
 if [ -f "$BUNDLETOOL_JAR" ]; then
-  "$BT/aapt2" link --proto-format -o build/module/base.zip -I "$PLATFORM" \
+  "$BT/aapt2" link --proto-format -o build/module/proto.zip -I "$PLATFORM" \
     --manifest AndroidManifest.xml -R build/res.zip --auto-add-overlay
-  mkdir -p build/module/dex && cp build/dex/classes.dex build/module/dex/
-  (cd build/module && zip -q base.zip dex/classes.dex)
+  # bundletool wymaga układu modułu: manifest/, res/, resources.pb, dex/
+  mkdir -p build/module/unpacked/manifest build/module/unpacked/dex
+  (cd build/module/unpacked && unzip -q ../proto.zip \
+     && mv AndroidManifest.xml manifest/AndroidManifest.xml)
+  cp build/dex/classes.dex build/module/unpacked/dex/
+  (cd build/module/unpacked && zip -qr ../base.zip manifest res resources.pb dex)
   java -jar "$BUNDLETOOL_JAR" build-bundle --modules=build/module/base.zip \
     --output=build/unsigned.aab --overwrite
   jarsigner -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" \
