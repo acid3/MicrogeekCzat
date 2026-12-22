@@ -174,19 +174,32 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // Od targetSdk 35 Android wymusza rysowanie pod paskami systemowymi
-        // (edge-to-edge). Dokładamy wcięcia systemowe jako padding korzenia,
-        // żeby pasek adresu czatu i pole pisania nie chowały się pod paskami.
+        // (edge-to-edge) i adjustResize nie kurczy już okna pod klawiaturę.
+        // Dokładamy więc jako padding korzenia wcięcia pasków systemowych
+        // ORAZ klawiatury (IME): bez tego WebView zachowywał pełną wysokość
+        // pod otwartą klawiaturą, strona nie widziała mniejszego widoku
+        // i czat dziwnie przeskakiwał przy przewijaniu. Dolny padding to
+        // większa z wartości: pasek nawigacji albo klawiatura.
         if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(
                         android.view.WindowInsets.Type.systemBars()
                                 | android.view.WindowInsets.Type.displayCutout());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return insets;
+                android.graphics.Insets ime = insets.getInsets(
+                        android.view.WindowInsets.Type.ime());
+                v.setPadding(bars.left, bars.top, bars.right,
+                        Math.max(bars.bottom, ime.bottom));
+                // Wcięcia obsłużone tutaj; nie przekazujemy ich dalej,
+                // żeby WebView nie dokładał ich drugi raz.
+                return android.view.WindowInsets.CONSUMED;
             });
         }
 
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= 30) {
+            root.requestApplyInsets();
+        }
 
         configureWebView();
         applyDisplaySettings();
