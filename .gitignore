@@ -1,20 +1,6 @@
-# Klucz podpisu i hasła — NIGDY do repozytorium
-keystore.jks
-*.jks
-*.keystore
-*.p12
-*.pem
-*.key
-
-# Wyniki budowania
 build/
 *.apk
 *.aab
 *.idsig
-
-# Ikony generowane przez make_icon.py
-res/mipmap-*/ic_launcher.png
-
-# Pliki lokalne
-.DS_Store
-*.local
+keystore.jks
+*.jks

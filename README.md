@@ -4,12 +4,6 @@ Natywna aplikacja-opakowanie (WebView), która po uruchomieniu otwiera wyłączn
 forum microgeek.eu. Bez paska adresu, bez możliwości wpisania innej strony — poza linkami,
 które prowadzą poza forum (te otwierają się w przeglądarce).
 
-Od razu wprost: sam nie piszę kodu na Androida. Kod tej aplikacji napisała dla mnie
-Zorza, moja asystentka AI, a ja testowałem ją na tablecie i zgłaszałem, co nie działa.
-Nie zamierzam udawać mądrego. — Grzegorz (acid3)
-
-Historia zmian: [CHANGELOG.md](CHANGELOG.md).
-
 ## Parametry
 
 | Element | Wartość |
@@ -147,52 +141,23 @@ Alternatywnie przez ADB:
 adb install -r Microgeekczat_1.8.apk
 ```
 
-## Klucz podpisu — ważne przy budowaniu ze źródeł
+## Ważne: klucz podpisu
 
-Ta paczka źródeł celowo **nie zawiera klucza podpisu** oficjalnego APK
-`Microgeekczat_1.8.apk`. Klucz podpisu jest prywatny i nie wolno go
-udostępniać publicznie, dlatego każdy, kto buduje aplikację ze źródeł,
-podpisuje ją własnym kluczem.
+`keystore.jks` podpisuje tę wersję. Hasła do klucza nie trzymaj w repozytorium ani w README — trzymaj je osobno i nie udostępniaj pliku klucza publicznie. Każda kolejna
+aktualizacja musi być podpisana tym samym kluczem, inaczej Android odmówi instalacji
+„na wierzch” i trzeba będzie odinstalować starą wersję. Trzymaj ten plik razem z projektem.
 
-Skutek jest normalny dla Androida: APK zbudowany własnym kluczem ma inny
-podpis niż oficjalny, więc nie zainstaluje się „na wierzch” na oficjalną
-wersję. Przed instalacją własnego buildu trzeba odinstalować oficjalną
-aplikację (i odwrotnie).
-
-## Budowanie ze źródeł własnym kluczem
+## Budowanie ze źródeł
 
 Wymagania: JDK 17, Android SDK z `platforms;android-34` i `build-tools;34.0.0`.
 Ścieżka do SDK w zmiennej `ANDROID_HOME` (domyślnie `~/android-sdk`).
 
-Ikony aplikacji generuje skrypt `make_icon.py` (wymaga Pillow). Uruchom go raz
-przed pierwszym budowaniem, żeby utworzyć pliki `res/mipmap-*/ic_launcher.png`:
-
 ```
-python3 make_icon.py
-```
-
-Ustaw hasło do własnego klucza i uruchom skrypt:
-
-```
-export KEYSTORE_PASSWORD='twoje-haslo-do-wlasnego-klucza'
 ./build.sh
 ```
 
-Jeśli plik klucza (domyślnie `./keystore.jks`) nie istnieje, skrypt
-wygeneruje nowy klucz chroniony tym hasłem. Hasło nie jest zapisywane
-w skrypcie ani w źródłach. Jeśli zmienna `KEYSTORE_PASSWORD` nie jest
-ustawiona, skrypt zapyta o hasło w terminalu.
-
-Opcjonalnie można ustawić `KEYSTORE_FILE` (ścieżka do pliku klucza)
-i `KEY_ALIAS` (alias klucza, domyślnie `microgeekczat`).
-
-Własny plik klucza trzymaj w bezpiecznym miejscu i nie udostępniaj go
-publicznie. Kolejne aktualizacje własnego buildu muszą być podpisane tym
-samym kluczem, inaczej Android odmówi instalacji „na wierzch”.
-
 Skrypt wykonuje: `aapt2 compile` → `aapt2 link` → `javac` → `d8` → `zipalign` → `apksigner`.
 Bez Gradle, bez zależności zewnętrznych (brak AndroidX).
-Wynikowy plik nazywa się `Microgeekczat_<wersja>.apk`.
 
 ## Struktura
 
@@ -231,3 +196,13 @@ build.sh                                  # budowanie APK
 - Jeśli administrator forum zmieni adres czatu, wystarczy menu → „Zmień adres czatu”.
   Od 1.7 adres musi być na `https://microgeek.eu` — adresy `http://` i inne domeny
   są odrzucane.
+
+
+## Google Play (API 36 i AAB)
+
+Od wersji 1.9 aplikacja deklaruje `targetSdkVersion 36` (wymóg Google Play
+dla nowych aplikacji) i `build.sh` buduje oprócz APK także pakiet
+`Microgeekczat_<wersja>.aab` do wgrania w Play Console. Do AAB potrzebny jest
+`bundletool.jar` (zmienna `BUNDLETOOL_JAR`, domyślnie
+`~/workspace/tools/bundletool.jar`); bez niego skrypt buduje tylko APK
+i mówi o tym wprost. Klucz podpisu i jego hasło nigdy nie trafiają do repo.

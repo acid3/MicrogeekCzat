@@ -173,6 +173,19 @@ public class MainActivity extends Activity {
         root.addView(errorPanel, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        // Od targetSdk 35 Android wymusza rysowanie pod paskami systemowymi
+        // (edge-to-edge). Dokładamy wcięcia systemowe jako padding korzenia,
+        // żeby pasek adresu czatu i pole pisania nie chowały się pod paskami.
+        if (Build.VERSION.SDK_INT >= 30) {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars()
+                                | android.view.WindowInsets.Type.displayCutout());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets;
+            });
+        }
+
         setContentView(root);
 
         configureWebView();
