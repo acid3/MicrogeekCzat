@@ -424,30 +424,58 @@ public class MainActivity extends Activity {
         });
 
         // Pull-to-refresh bez AndroidX: nie konsumujemy zdarzeń (return false),
-        // więc przewijanie i pisanie działają jak wcześniej. Odświeżamy tylko,
-        // gdy gest zaczyna się w górnej połowie ekranu, strona jest na samej
-        // górze (sprawdzane w JS) i pociągnięcie przekroczy próg.
+        // więc przewijanie i pisanie działają jak wcześniej.
+        // Poprawka 1.9: w 1.8 gest nie działał na stronie czatu nawet na samej
+        // górze listy. Stary warunek szukał tylko #mchat-messages/.mchat-messages
+        // i ufał wyłącznie jego scrollTop, a wynik JS wracał asynchronicznie —
+        // szybkie pociągnięcie mogło minąć próg, zanim pullAtTop się ustawiło.
+        // Teraz: sprawdzamy wszystkie przewijalne kontenery mChatu i stronę,
+        // pytamy JS także w trakcie ruchu (gdy odpowiedź jeszcze nie wróciła),
+        // a natywne położenie WebView (scrollY) jest dodatkowym potwierdzeniem.
         web.setOnTouchListener(new View.OnTouchListener() {
+            private boolean checkingTop = false;
+
+            private void checkAtTop() {
+                if (checkingTop) return;
+                checkingTop = true;
+                web.evaluateJavascript(
+                        "(function(){"
+                        + "var els=document.querySelectorAll("
+                        + "'#mchat-messages,.mchat-messages,#mChatData,.mchat-body,#mchat-body');"
+                        + "var found=false;"
+                        + "for(var i=0;i<els.length;i++){var e=els[i];"
+                        + "if(e.scrollHeight>e.clientHeight+4){found=true;"
+                        + "if(e.scrollTop>2)return 'scroll';}}"
+                        + "var se=document.scrollingElement;"
+                        + "var pageTop=se?se.scrollTop:window.scrollY;"
+                        + "if(pageTop>2)return 'scroll';"
+                        + "return 'top';})();",
+                        value -> {
+                            checkingTop = false;
+                            pullAtTop = value != null && value.contains("top");
+                        });
+            }
+
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
                         pullDownY = event.getY();
-                        pullAtTop = false;
+                        pullAtTop = web.getScrollY() <= 2;
                         pullTriggered = false;
-                        if (event.getY() < v.getHeight() / 2f) {
-                            web.evaluateJavascript(
-                                    "(function(){var m=document.querySelector('#mchat-messages')"
-                                            + "||document.querySelector('.mchat-messages');"
-                                            + "var top=m?m.scrollTop:"
-                                            + "(document.scrollingElement?document.scrollingElement.scrollTop:window.scrollY);"
-                                            + "return top<=2?'top':'scroll';})();",
-                                    value -> pullAtTop = value != null && value.contains("top"));
+                        if (event.getY() < v.getHeight() * 2f / 3f) {
+                            checkAtTop();
                         }
                         break;
                     case MotionEvent.ACTION_MOVE:
+                        if (!pullAtTop && pullDownY >= 0
+                                && event.getY() - pullDownY > dp(24)) {
+                            // Odpowiedź JS mogła jeszcze nie wrócić przy
+                            // szybkim geście — pytamy ponownie w ruchu.
+                            checkAtTop();
+                        }
                         if (!pullTriggered && pullAtTop && pullDownY >= 0
-                                && event.getY() - pullDownY > dp(110)) {
+                                && event.getY() - pullDownY > dp(80)) {
                             pullTriggered = true;
                             progress.setVisibility(View.VISIBLE);
                             hideError();
