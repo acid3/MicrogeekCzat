@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Motyw jasny: dotychczasowy wygląd aplikacji. -->
+    <!-- Motyw jasny: dotychczasowy wygląd aplikacji. Ekran startowy
+         (splash) jest celowo ciemny także tutaj: Android pokazuje go,
+         zanim kod wczyta zapisany wybór motywu, więc jasny splash
+         błyskałby w oczy przy ciemnym motywie. Po starcie jasny motyw
+         działa jak dotąd, ciemny jest tylko ekran startowy. -->
     <style name="AppThemeLight" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
         <item name="android:windowBackground">#FFFFFF</item>
-        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenBackground">#121212</item>
     </style>
 
     <!-- Motyw ciemny wybierany ręcznie w menu (bez podążania za systemem).
