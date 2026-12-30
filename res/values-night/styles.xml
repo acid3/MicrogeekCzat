@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System w ciemnym motywie: ekran startowy ciemny, bez białego
+         błysku przed wczytaniem ręcznego wyboru motywu aplikacji.
+         Sam motyw aplikacji nadal wybiera się ręcznie w menu. -->
+    <style name="AppThemeLight" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:windowSplashScreenBackground">#121212</item>
+    </style>
+</resources>
