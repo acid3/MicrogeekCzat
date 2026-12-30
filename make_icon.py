@@ -717,6 +717,21 @@ def main():
         art_r = art.resize((inner, inner), Image.LANCZOS).convert("RGBA")
         fg.paste(art_r, ((px - inner) // 2, (px - inner) // 2))
         save(fg, f"res/drawable-{folder}/ic_launcher_foreground.webp")
+    # XML ikony adaptacyjnej i jej tlo (granat PCB z baneru forum).
+    os.makedirs("res/mipmap-anydpi-v26", exist_ok=True)
+    with open("res/mipmap-anydpi-v26/ic_launcher.xml", "w") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n'
+                '<adaptive-icon xmlns:android='
+                '"http://schemas.android.com/apk/res/android">\n'
+                '    <background android:drawable='
+                '"@color/ic_launcher_background" />\n'
+                '    <foreground android:drawable='
+                '"@drawable/ic_launcher_foreground" />\n'
+                '</adaptive-icon>\n')
+    with open("res/values/ic_launcher_colors.xml", "w") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                '    <color name="ic_launcher_background">#062A5E</color>\n'
+                '</resources>\n')
 
 
 if __name__ == "__main__":
