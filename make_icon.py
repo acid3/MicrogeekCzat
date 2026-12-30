@@ -730,6 +730,7 @@ def main():
                 '</adaptive-icon>\n')
     with open("res/values/ic_launcher_colors.xml", "w") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                '    <!-- Tlo ikony adaptacyjnej: granat tla PCB z baneru forum. -->\n'
                 '    <color name="ic_launcher_background">#062A5E</color>\n'
                 '</resources>\n')
 
