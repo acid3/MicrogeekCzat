@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -69,6 +70,8 @@ public class MainActivity extends Activity {
     private static final long RESUME_REFRESH_MS = 5L * 60L * 1000L;
 
     private WebView web;
+    private FrameLayout root;
+    private boolean firstPageShown = false;
     private ProgressBar progress;
     private LinearLayout errorPanel;
     private TextView errorTitle;
@@ -99,19 +102,51 @@ public class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Ciemny motyw bez błysku jasnego ekranu (1.9.2): motyw okna
+        // wybieramy jeszcze przed super.onCreate(), na podstawie zapisanego
+        // ustawienia, żeby ekran startowy i tło okna były ciemne od
+        // pierwszej klatki. Jasny motyw zostaje jak dotychczas.
+        boolean dark = false;
+        try {
+            dark = isDark();
+        } catch (Exception ignored) {
+        }
+        if (dark) {
+            setTheme(R.style.AppThemeDark);
+        }
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(
+                dark ? Color.parseColor("#FF121212") : Color.WHITE));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            window.setStatusBarColor(Color.parseColor("#FF1F2428"));
+            window.setStatusBarColor(Color.parseColor(
+                    dark ? "#FF121212" : "#FF1F2428"));
         }
 
         credentials = new CredentialsStore(this);
 
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(themeColor(android.R.attr.colorBackground));
+        root = new FrameLayout(this);
+        root.setBackgroundColor(dark ? Color.parseColor("#FF121212")
+                : themeColor(android.R.attr.colorBackground));
 
         web = new WebView(this);
+        // Tło WebView od razu w kolorze motywu (nie przezroczyste),
+        // a w ciemnym motywie WebView pokazuje się dopiero po pierwszym
+        // załadowaniu strony i wstrzyknięciu ciemnego CSS — inaczej
+        // jasna strona migała przed oczami, zanim CSS zdążył zadziałać.
+        web.setBackgroundColor(dark ? Color.parseColor("#FF121212") : Color.WHITE);
+        if (dark) {
+            web.setVisibility(View.INVISIBLE);
+            // Bezpiecznik: gdyby strona nie skończyła się ładować,
+            // pokaż WebView po kilku sekundach zamiast pustego ekranu.
+            web.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    revealWebView();
+                }
+            }, 8000);
+        }
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -286,7 +321,7 @@ public class MainActivity extends Activity {
             cm.setAcceptThirdPartyCookies(web, false);
         }
 
-        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setBackgroundColor(isDark() ? Color.parseColor("#FF121212") : Color.WHITE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         web.setWebViewClient(new WebViewClient() {
@@ -305,12 +340,33 @@ public class MainActivity extends Activity {
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 progress.setVisibility(View.VISIBLE);
                 noteLogoutUrl(url);
+                // Ciemny CSS możliwie najwcześniej, nie dopiero po
+                // załadowaniu całej strony (1.9.2). Tylko zaufany adres,
+                // tak jak przy onPageFinished.
+                if (isTrustedUrl(url)) {
+                    applyDarkThemeCss();
+                }
+            }
+
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                super.onPageCommitVisible(view, url);
+                if (isTrustedUrl(url)) {
+                    applyDarkThemeCss();
+                }
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 progress.setVisibility(View.GONE);
                 CookieManager.getInstance().flush();
+                // Pierwsza strona załadowana: CSS ciemnego motywu jest już
+                // wstrzyknięty poniżej / w onPageStarted, więc WebView
+                // może się pokazać bez jasnego błysku.
+                if (isTrustedUrl(url)) {
+                    applyDarkThemeCss();
+                }
+                revealWebView();
                 if (url == null) {
                     return;
                 }
@@ -634,7 +690,18 @@ public class MainActivity extends Activity {
                 getString(R.string.login_button), getString(R.string.retry));
     }
 
+    /** Pokazuje WebView ukryty na starcie w ciemnym motywie (1.9.2). */
+    private void revealWebView() {
+        if (!firstPageShown) {
+            firstPageShown = true;
+            if (web != null) {
+                web.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
     private void showError(String title, String text, String buttonLabel, String secondLabel) {
+        revealWebView();
         errorTitle.setText(title);
         errorText.setText(text);
         errorButton.setText(buttonLabel);
@@ -789,6 +856,10 @@ public class MainActivity extends Activity {
         }
         int bg = dark ? Color.parseColor("#FF121212") : themeColor(android.R.attr.colorBackground);
         web.setBackgroundColor(bg);
+        if (root != null) {
+            root.setBackgroundColor(bg);
+        }
+        getWindow().setBackgroundDrawable(new ColorDrawable(bg));
         if (errorPanel != null) {
             errorPanel.setBackgroundColor(bg);
             errorTitle.setTextColor(dark ? Color.parseColor("#FFE6E6E6")

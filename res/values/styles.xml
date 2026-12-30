@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Motyw jasny: dotychczasowy wygląd aplikacji. -->
+    <style name="AppThemeLight" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+    </style>
+
+    <!-- Motyw ciemny wybierany ręcznie w menu (bez podążania za systemem).
+         Ustawiany w onCreate przed super.onCreate(), gdy zapisany jest
+         ciemny motyw, żeby ekran startowy i tło okna były ciemne od
+         pierwszej klatki, bez błysku jasnego ekranu. -->
+    <style name="AppThemeDark" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:windowSplashScreenBackground">#121212</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:textColorPrimary">#E6E6E6</item>
+        <item name="android:textColorSecondary">#BDBDBD</item>
+    </style>
+</resources>
