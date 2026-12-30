@@ -3,6 +3,15 @@
 Kod aplikacji pisze Zorza, asystentka AI Grzegorza (acid3), a Grzegorz testuje
 ją na tablecie i zgłasza, co nie działa.
 
+## 1.9.2 — 2026-12-30
+
+- Ciemny motyw nie przykrywa już kolorów grup użytkowników na niebiesko:
+  nicki przy wiadomościach, lista „kto jest obecny” i legenda grup
+  zachowują kolory z forum. Jasny motyw bez zmian.
+- Start aplikacji w ciemnym motywie bez błysku jasnego ekranu: ciemne
+  tło okna i ekranu startowego, ciemne tło WebView od razu i ciemny
+  CSS wstrzykiwany już na początku ładowania strony.
+
 ## 1.9.1 — 2026-12-22
 
 - Naprawione dziwne przewijanie czatu przy otwartej klawiaturze:
