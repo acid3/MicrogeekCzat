@@ -846,15 +846,33 @@ public class MainActivity extends Activity {
             + "{background:#2a2a2a!important;background-color:#2a2a2a!important}"
             // Tekst w wiadomościach i na forum: jasny, także w spanach
             // z kolorami BBCode ustawionymi na ciemne odcienie.
+            // Wyjątek (1.9.2): kolory grup użytkowników z forum zostają.
+            // phpBB/mChat ustawia je stylem inline (style="color:...") na
+            // linkach nicków (a.username-coloured), liście „kto jest
+            // obecny” i w legendzie grup, a nasze !important wcześniej
+            // przykrywało je wszystkie na niebiesko/jasno. Dlatego reguły
+            // koloru tekstu i linków pomijają elementy z własnym kolorem
+            // inline oraz kolorowane nicki — ich kolor z forum wygrywa.
             + "body h1,body h2,body h3,body h4,body h5,body h6,body p,body li,"
             + "body td,body th,body label,body legend,body dt,body dd,body div,"
-            + "body span,body .mchat-message *,body .postbody,body .content,"
+            + "body span:not([style*='color']),"
+            + "body .mchat-message *:not(.username-coloured):not([style*='color']),"
+            + "body .postbody,body .content,"
             + "body .mchat-text,body .mChatMessage,body .author,body .postprofile"
             + "{color:#e6e6e6!important}"
             + "body .mchat-time,body .mchat-date,body .datetime,body .responsive-hide"
             + "{color:#bdbdbd!important}"
-            + "body a{color:#8ab4f8!important}body a:visited{color:#c58af9!important}"
-            + "body a.username,body a.username-coloured{color:#9ecbff!important}"
+            + "body a:not(.username-coloured):not([style*='color'])"
+            + "{color:#8ab4f8!important}"
+            + "body a:visited:not(.username-coloured):not([style*='color'])"
+            + "{color:#c58af9!important}"
+            // Kolory BBCode w samej treści wiadomości/postu nadal
+            // rozjaśniamy (ciemny odcień byłby nieczytelny na ciemnym
+            // tle) — wyjątek powyżej dotyczy nicków i legendy, nie treści.
+            + "body .mchat-text span[style*='color'],"
+            + "body .mChatMessage span[style*='color'],"
+            + "body .content span[style*='color']"
+            + "{color:#e6e6e6!important}"
             // Ikony akcji przy wiadomościach: w 1.5 wymuszenie jasnego
             // koloru (color) nie zadziałało i ikony zostały czarne na
             // ciemnym tle, więc nie są prostym fontem reagującym na color
