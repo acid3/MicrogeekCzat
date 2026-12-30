@@ -9,11 +9,11 @@ które prowadzą poza forum (te otwierają się w przeglądarce).
 | Element | Wartość |
 |---|---|
 | Pakiet | `eu.microgeek.chat` |
-| Wersja | 1.9.2 (versionCode 12) |
+| Wersja | 1.9.3 (versionCode 13) |
 | Minimalny Android | 6.0 (API 23) |
 | Docelowy Android | 16 (API 36, `targetSdkVersion 36`) |
-| Rozmiar APK | ok. 65 KB |
-| Plik APK | `Microgeekczat_1.9.2.apk` (nazwa z wersją, generowana przez `build.sh` z `versionName`) |
+| Rozmiar APK | ok. 118 KB |
+| Plik APK | `Microgeekczat_1.9.3.apk` (nazwa z wersją, generowana przez `build.sh` z `versionName`) |
 | Domyślny adres | `https://microgeek.eu/app.php/mchat` |
 
 ## Co potrafi
@@ -130,7 +130,7 @@ Dokładnie, co aplikacja robi i czego nie robi (stan na wersję 1.8):
 
 ## Instalacja na telefonie
 
-1. Przenieś `Microgeekczat_1.9.2.apk` na telefon (kabel, e-mail, dysk w chmurze).
+1. Przenieś `Microgeekczat_1.9.3.apk` na telefon (kabel, e-mail, dysk w chmurze).
 2. Otwórz plik menedżerem plików.
 3. Zezwól na „Instalowanie nieznanych aplikacji” dla tej aplikacji, jeśli system zapyta.
 4. Uruchom „MicroGeek Czat”.
@@ -138,7 +138,7 @@ Dokładnie, co aplikacja robi i czego nie robi (stan na wersję 1.8):
 Alternatywnie przez ADB:
 
 ```
-adb install -r Microgeekczat_1.9.2.apk
+adb install -r Microgeekczat_1.9.3.apk
 ```
 
 ## Ważne: klucz podpisu

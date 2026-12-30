@@ -3,6 +3,16 @@
 Kod aplikacji pisze Zorza, asystentka AI Grzegorza (acid3), a Grzegorz testuje
 ją na tablecie i zgłasza, co nie działa.
 
+## 1.9.3 — 2026-12-30
+
+- Ekran startowy podąża za motywem systemowym: przy ciemnym systemie
+  start jest ciemny, przy jasnym jasny jak dotąd. Ręczny przełącznik
+  motywu aplikacji bez zmian.
+- Nowa ikona aplikacji nawiązująca do baneru forum: dwie postacie
+  w kapturach na niebieskim tle PCB, napis microgeek.eu i otwarta
+  książka. Ikona adaptacyjna na Androidzie 8+; grafikę generuje
+  `make_icon.py` (źródło osadzone w skrypcie).
+
 ## 1.9.2 — 2026-12-30
 
 - Ciemny motyw nie przykrywa już kolorów grup użytkowników na niebiesko:
