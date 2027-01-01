@@ -1543,6 +1543,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        ChatNotifications.setAppInForeground(false);
         pausedAtMs = System.currentTimeMillis();
         web.onPause();
         CookieManager.getInstance().flush();
@@ -1552,6 +1553,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Aplikacja na pierwszym planie: bez powiadomień o nowych
+        // wiadomościach i bez wiszących powiadomień na pasku.
+        ChatNotifications.setAppInForeground(true);
+        ChatNotifications.cancelAllNotifications(this);
         web.onResume();
         String resumeUrl = web.getUrl();
         if (isTrustedUrl(resumeUrl) && resumeUrl.contains("ucp.php")

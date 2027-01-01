@@ -93,6 +93,31 @@ public final class ChatNotifications {
             "page-footer", "overall_footer"
     };
 
+    /**
+     * Czy aplikacja jest na pierwszym planie (MainActivity w onResume).
+     * Gdy jest otwarta na ekranie, nie wysyłamy powiadomień — użytkownik
+     * i tak widzi czat. Ustawiane z wątku UI, czytane z wątku sprawdzania.
+     */
+    private static volatile boolean appInForeground;
+
+    public static void setAppInForeground(boolean foreground) {
+        appInForeground = foreground;
+    }
+
+    public static boolean isAppInForeground() {
+        return appInForeground;
+    }
+
+    /** Kasuje wiszące powiadomienia aplikacji (przy otwarciu aplikacji). */
+    public static void cancelAllNotifications(Context context) {
+        NotificationManager nm =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.cancel(NOTIFICATION_ID);
+            nm.cancel(MENTION_NOTIFICATION_ID);
+        }
+    }
+
     private ChatNotifications() {
     }
 
@@ -262,7 +287,14 @@ public final class ChatNotifications {
             if (latestId <= lastId) {
                 return;
             }
+            // Zapamiętujemy najnowszą wiadomość także na pierwszym planie:
+            // użytkownik widzi czat na ekranie, więc wzmianka nie jest
+            // zgubiona, a po zamknięciu aplikacji nie przyjdzie spóźnione
+            // powiadomienie o czymś, co już widział.
             p.edit().putLong(PREF_LAST_ID, latestId).apply();
+            if (appInForeground) {
+                return; // aplikacja otwarta na ekranie — bez powiadomienia
+            }
 
             String login = new CredentialsStore(context).savedLogin();
             List<Message> newMessages = parseMessages(html, lastId);
