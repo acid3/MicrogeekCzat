@@ -3,6 +3,13 @@
 Kod aplikacji pisze Zorza, asystentka AI Grzegorza (acid3), a Grzegorz testuje
 ją na tablecie i zgłasza, co nie działa.
 
+## 1.9.4 — 2027-01-01
+
+- Powiadomienia nie przychodzą, gdy aplikacja jest otwarta na ekranie
+  (pierwszy plan) — użytkownik i tak widzi czat. Dotyczy powiadomień
+  o wzmiankach i zwykłych powiadomień o nowych wiadomościach.
+- Otwarcie aplikacji kasuje jej wiszące powiadomienia z paska.
+
 ## 1.9.3 — 2026-12-30
 
 - Ekran startowy podąża za motywem systemowym: przy ciemnym systemie
