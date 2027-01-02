@@ -3,6 +3,12 @@
 Kod aplikacji pisze Zorza, asystentka AI Grzegorza (acid3), a Grzegorz testuje
 ją na tablecie i zgłasza, co nie działa.
 
+## 1.9.5 — 2027-01-02
+
+- Ciemny motyw: linki w treści wiadomości czatu są niebieskie jak inne
+  linki, a nie białe jak zwykły tekst; odwiedzony link dalej fioletowy.
+  Kolory grup i nicków z forum bez zmian, jasny motyw bez zmian.
+
 ## 1.9.4 — 2027-01-01
 
 - Powiadomienia nie przychodzą, gdy aplikacja jest otwarta na ekranie
