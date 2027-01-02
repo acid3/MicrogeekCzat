@@ -937,6 +937,22 @@ public class MainActivity extends Activity {
             + "{color:#8ab4f8!important}"
             + "body a:visited:not(.username-coloured):not([style*='color'])"
             + "{color:#c58af9!important}"
+            // Linki w treści wiadomości (1.9.5): ogólna reguła linków
+            // powyżej przegrywała specyficznością z regułą koloru tekstu
+            // ".mchat-message *:not(...):not(...)", więc link w czacie był
+            // biały jak tekst, a dopiero :visited (wyższa specyficzność)
+            // robił go fioletowym. Osobna reguła dla linków w wiadomościach
+            // wygrywa z regułą tekstu; wyjątki dla nicków i kolorów inline
+            // z 1.9.2 zostają. Dzieci linku (np. span) też kolorujemy,
+            // inaczej span w linku znów byłby biały.
+            + "body .mchat-message a:not(.username-coloured):not([style*='color']),"
+            + "body .mchat-message a:not(.username-coloured):not([style*='color']) *"
+            + "{color:#8ab4f8!important}"
+            + "body .mchat-message a:visited:not(.username-coloured)"
+            + ":not([style*='color']),"
+            + "body .mchat-message a:visited:not(.username-coloured)"
+            + ":not([style*='color']) *"
+            + "{color:#c58af9!important}"
             // Kolory BBCode w samej treści wiadomości/postu nadal
             // rozjaśniamy (ciemny odcień byłby nieczytelny na ciemnym
             // tle) — wyjątek powyżej dotyczy nicków i legendy, nie treści.
@@ -967,6 +983,18 @@ public class MainActivity extends Activity {
             + "body .mchat-message-icons i.fa,body .mchat-buttons i.fa,"
             + "body .mchat-message-icons .icon,body .mchat-buttons .icon,"
             + "body .mchat-message-icons a,body .mchat-buttons a"
+            + "{color:#000000!important;opacity:1!important}"
+            // Ikony akcji są linkami wewnątrz .mchat-message, więc reguła
+            // niebieskich linków z 1.9.5 też by je objęła; tu wygrywamy
+            // z nią specyficznością i ikony dalej odwracają się na biel.
+            + "body .mchat-message .mchat-message-icons"
+            + " a:not(.username-coloured):not([style*='color']),"
+            + "body .mchat-message .mchat-message-icons"
+            + " a:not(.username-coloured):not([style*='color']) *,"
+            + "body .mchat-message .mchat-buttons"
+            + " a:not(.username-coloured):not([style*='color']),"
+            + "body .mchat-message .mchat-buttons"
+            + " a:not(.username-coloured):not([style*='color']) *"
             + "{color:#000000!important;opacity:1!important}"
             // Obrazki/SVG w kontenerze odwraca już filtr kontenera;
             // własny filtr dałby podwójne odwrócenie z powrotem na czarno.
